@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Euler–Bernoulli beam: natural frequencies and mode shapes</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--mut:#5b6577;--ac:#2563eb;--a2:#e11d48;--bd:#d9dee7;--ok:#16a34a;--badbg:#fecdd3;--hintbg:#fef3c7;--warnbg:#fdba74;--selbg:#e8f0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--fg:#e6e9ef;--mut:#9aa4b5;--ac:#6ea0ff;--a2:#ff7a93;--bd:#2d3542;--ok:#4ade80;--badbg:#6b1d2b;--hintbg:#4a3d12;--warnbg:#7c3a0d;--selbg:#1d2a45}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+.w{max-width:1000px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .5em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.sel{display:flex;gap:18px;flex-wrap:wrap}label{font-weight:600;font-size:.9rem}
+select,button{font:inherit;padding:5px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}select{margin:2px}.sel select{display:block;margin-top:4px}button{cursor:pointer}
+.tabs{display:flex;gap:6px;margin-top:12px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.eq,.mat td{font-family:"Cambria Math",Cambria,serif}.eq{background:var(--bg);border-radius:8px;padding:6px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.mat{display:inline-table;border-left:2px solid var(--fg);border-right:2px solid var(--fg);border-radius:8px;vertical-align:middle;margin:0 4px}
+.mat td{padding:2px 6px;text-align:center;white-space:nowrap}
+.res{border:2px solid var(--a2);font-size:1.15rem;text-align:center}.mut{color:var(--mut);font-size:.9rem}
+table.t{border-collapse:collapse;width:100%}.t td,.t th{border-bottom:1px solid var(--bd);padding:3px 8px;text-align:center}
+canvas{width:100%;display:block}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
+.g>div{border:1px solid var(--bd);border-radius:8px;cursor:pointer;overflow:hidden}.g>div.on{border:2px solid var(--a2)}
+.slot{display:inline-block;min-width:105px;min-height:28px;border:2px dashed var(--bd);border-radius:6px;padding:0 6px;margin:2px;vertical-align:middle;text-align:center;font-family:"Cambria Math",Cambria,serif}
+.chip{display:inline-block;border:1px solid var(--ac);border-radius:14px;padding:0 9px;margin:2px;cursor:grab;background:var(--card);font-family:"Cambria Math",Cambria,serif}.chip.hold{background:var(--ac);color:#fff}
+.bad{background:var(--badbg)!important;border-color:var(--a2)!important}.ok{color:var(--ok);font-weight:600}.no{color:var(--a2);font-weight:600}
+.warn{background:var(--warnbg)!important;border-color:#f97316!important}.wn{color:#ea580c;font-weight:600}
+.hb.on{background:var(--hintbg)}.hl{background:var(--hintbg);border-radius:8px;padding:4px 10px;margin:6px 0}.pl{margin:0 2px}
+.fr{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.3}
+.fr>span:first-child{align-self:end;padding:0 4px 2px;border-bottom:1.5px solid currentColor}.fr>span:last-child{align-self:start;padding:2px 4px 0}
+.rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.rs{width:.75em;flex:none;overflow:visible}
+.ov{border-top:1.5px solid currentColor;padding:4px 3px 0 1px}.eq{line-height:1.9}
+.selc{border:2px solid var(--ac);background:var(--selbg);box-shadow:0 3px 12px rgba(37,99,235,.3)}.selt{font-weight:700;color:var(--ac);margin-bottom:6px}
+.selc select{border:2px solid var(--ac);font-weight:600;font-size:1.05rem}.big{font-size:1.2rem;margin:6px 0}
+</style></head><body><div class="w">
+<h1>Euler–Bernoulli beam: boundary conditions, frequency equation, mode shapes</h1>
+<div class="card selc"><div class="selt">Choose the end conditions of the beam</div><div class="sel">
+<label>Left end (x = 0)<select id="L"></select></label><label>Right end (x = L)<select id="R"></select></label></div></div>
+<div class="tabs"><button id="b1" class="on" onclick="tab(1)">Tab 1: Theory</button><button id="b2" onclick="tab(2)">Tab 2: Exercise</button></div>
+<div id="t1">
+<div class="card"><h2>1. Equation and general solution</h2><div id="s1"></div></div>
+<div id="out"></div>
+<div class="card"><h2>7. Static mode shapes and animation</h2>
+<div class="eq" id="mpar" style="white-space:normal"></div><div id="main"></div>
+<div style="margin-top:8px"><button id="pp">Pause</button> &nbsp; Speed <input type="range" id="spd" min="0.05" max="0.6" step="0.05" value="0.2"></div>
+<div class="g" id="grid"></div><div class="mut">Click a mode shape to animate it. Frequencies keep the true ratios ω<sub>k</sub> ∝ λ<sub>k</sub>².</div></div>
+</div>
+<div id="t2" style="display:none"><div id="ex"></div></div>
+</div>
+<script>
+const FP=['cos','sin','cosh','sinh'],NM=['A','B','C','D'],$=i=>document.getElementById(i),K=s=>s.replace(/λ/g,'λ<sub>k</sub>'),KB=s=>s.replace(/β/g,'β<sub>k</sub>'),FN=FP.map(f=>f+' λ<sub>k</sub>'),BK='β<sub>k</sub>',PR=['','′','″','‴'];
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`,rt=x=>`<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 13L2.5 11.5L5.5 19.5L10 .75" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="ov">${x}</span></span>`;
+const plain=s=>s.replace(/<sub>(.*?)<\/sub>/g,'_$1');
+const TY={free:'Free',fixed:'Fixed (clamped)',guided:'Guided (sliding clamp)',pinned:'Simple support (pinned)'};
+const O={fixed:[0,1],pinned:[0,2],free:[2,3],guided:[1,3]};
+const LR=[[1,0,1,0],[0,1,0,1],[-1,0,1,0],[0,-1,0,1]];
+const RS=[[[1,0],[1,1],[1,2],[1,3]],[[-1,1],[1,0],[1,3],[1,2]],[[-1,0],[-1,1],[1,2],[1,3]],[[1,1],[-1,0],[1,3],[1,2]]];
+const PH={fixed:[[1,0,-1,0],[0,1,0,-1]],pinned:[[0,1,0,0],[0,0,0,1]],free:[[1,0,1,0],[0,1,0,1]],guided:[[1,0,0,0],[0,0,1,0]]};
+const RED={fixed:'C = −A, D = −B ⇒ column 1 ← column 1 − column 3, column 2 ← column 2 − column 4; X = A(cos βx − cosh βx) + B(sin βx − sinh βx)',
+pinned:'A = C = 0 ⇒ drop columns 1 and 3; X = B sin βx + D sinh βx',
+free:'C = A, D = B ⇒ column 1 ← column 1 + column 3, column 2 ← column 2 + column 4; X = A(cos βx + cosh βx) + B(sin βx + sinh βx)',
+guided:'B = D = 0 ⇒ drop columns 2 and 4; X = A cos βx + C cosh βx'};for(const q in RED)RED[q]=KB(RED[q]);
+const REL={fixed:['C = −A','D = −B'],pinned:['A = 0','C = 0'],free:['C = A','D = B'],guided:['B = 0','D = 0']};
+const HOW={pinned:'Adding and subtracting (1) and (2) gives 2C = 0 and 2A = 0',guided:'Adding and subtracting (1) and (2) gives 2D = 0 and 2B = 0'};
+const SUBS={fixed:[null,null,['A',-1],['B',-1]],pinned:[0,null,0,null],free:[null,null,['A',1],['B',1]],guided:[null,0,null,0]};
+const KEEP={fixed:['A','B'],pinned:['B','D'],free:['A','B'],guided:['A','C']};
+const QN=[0,1,2,3].map(m=>`X${PR[m]}<sub>k</sub> = 0 (${['deflection','slope','bending moment M = EI·X″','shear force Q ∝ EI·X‴'][m]})`);
+const T={'fixed|fixed':['cos λ cosh λ − 1 = 0','cos λ cosh λ − 1 = 0'],'free|free':['cos λ cosh λ − 1 = 0','cos λ cosh λ − 1 = 0'],'fixed|free':['cos λ cosh λ + 1 = 0','cos λ cosh λ + 1 = 0'],
+'pinned|pinned':['sin λ = 0','sin λ sinh λ = 0, with sinh λ ≠ 0 for λ > 0'],'guided|guided':['sin λ = 0','sin λ sinh λ = 0, with sinh λ ≠ 0 for λ > 0'],'guided|pinned':['cos λ = 0','cos λ cosh λ = 0, with cosh λ ≠ 0'],
+'fixed|pinned':['tan λ − tanh λ = 0','divide both sides by cos λ cosh λ'],'free|pinned':['tan λ − tanh λ = 0','divide both sides by cos λ cosh λ'],
+'fixed|guided':['tan λ + tanh λ = 0','divide both sides by cos λ cosh λ'],'free|guided':['tan λ + tanh λ = 0','divide both sides by cos λ cosh λ']};
+for(const q in T)T[q]=T[q].map(K);
+const FEQ=[...new Set(Object.values(T).map(v=>v[0]))];
+const RIG={'free|free':'2 rigid-body modes (translation, rotation)','free|guided':'1 rigid-body mode (translation)','guided|guided':'1 rigid-body mode (translation)','free|pinned':'1 rigid-body mode (rotation about the pin)'};
+for(const s of ['L','R'])$(s).innerHTML=['free','fixed','guided','pinned'].map(k=>`<option value="${k}">${TY[k]}</option>`).join('');
+$('L').value='fixed';$('R').value='free';
+const S1a=`<div class="eq">Original equation: EI ${fr('∂⁴w','∂x⁴')} + ρA ${fr('∂²w','∂t²')} = 0</div>
+<div class="eq">Rewritten: ${fr('∂⁴w','∂x⁴')} + c⁴ ${fr('∂²w','∂t²')} = 0, with c⁴ = ${fr('ρA','EI')}</div>
+<div class="eq">Separation of variables, basis function: w<sub>k</sub> = X<sub>k</sub>(x) sin(ω<sub>k</sub>t + φ<sub>k</sub>) ⇒ X<sub>k</sub>⁗ = c⁴ω<sub>k</sub>² X<sub>k</sub> = β<sub>k</sub>⁴ X<sub>k</sub></div>
+<div class="eq">⇒ X<sub>k</sub> = A cos β<sub>k</sub>x + B sin β<sub>k</sub>x + C cosh β<sub>k</sub>x + D sinh β<sub>k</sub>x, where β<sub>k</sub>⁴ = ${fr('ρAω<sub>k</sub>²','EI')}</div>`;
+$('s1').innerHTML=S1a+`<div>Derivatives of X<sub>k</sub>:</div><div class="eq">${KB(`X′<sub>k</sub> = β(−A sin βx + B cos βx + C sinh βx + D cosh βx)<br>X″<sub>k</sub> = β²(−A cos βx − B sin βx + C cosh βx + D sinh βx)<br>X‴<sub>k</sub> = β³(A sin βx − B cos βx + C sinh βx + D cosh βx)`).replace(/β<sub>k<\/sub>/g,BK)}</div>`;
+const sg=(s,c,a,t)=>s?s+(c<0?' − ':' + ')+t:(c<0?'−':'')+t;
+function vs(v,n=FN){let s='';v.forEach((c,i)=>{if(c){const a=Math.abs(c);s=sg(s,c,a,(a===1?'':a)+n[i])}});return s||'0'}
+const KEYS=['k','0,0','1,1','2,2','3,3','0,1','2,3','0,2','0,3','1,2','1,3'],SQ=['cos²λ<sub>k</sub>','sin²λ<sub>k</sub>','cosh²λ<sub>k</sub>','sinh²λ<sub>k</sub>'];
+const mono=k=>{if(k==='k')return'';const[i,j]=k.split(',').map(Number);return i===j?SQ[i]:FN[i]+' '+FN[j]};
+function ps(p){let s='';KEYS.forEach(k=>{const c=p[k];if(c){const a=Math.abs(c),m=mono(k);s=sg(s,c,a,m?(a===1?'':a+' ')+m:a)}});return s||'0'}
+function mul(u,v){const r={};for(let i=0;i<4;i++)for(let j=0;j<4;j++){const c=u[i]*v[j];if(c){const k=Math.min(i,j)+','+Math.max(i,j);r[k]=(r[k]||0)+c}}return r}
+function sub(p,q){const r={...p};for(const k in q)r[k]=(r[k]||0)-q[k];for(const k in r)if(!r[k])delete r[k];return r}
+const mat=a=>'<table class="mat">'+a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>';
+const ev=(k,j)=>{const v=[0,0,0,0],[s,f]=RS[k][j];v[f]=s;return v};
+function ent(l,r,rr,p){const k=O[r][rr],v=[0,0,0,0];PH[l][p].forEach((c,j)=>{if(c){const[s,f]=RS[k][j];v[f]+=c*s}});return v}
+const mk2=(l,r)=>[[ent(l,r,0,0),ent(l,r,0,1)],[ent(l,r,1,0),ent(l,r,1,1)]];
+const F=z=>[Math.cos(z),Math.sin(z),Math.cosh(z),Math.sinh(z)],dot=(v,f)=>v.reduce((s,c,i)=>s+c*f[i],0);
+const rhs=k=>{let s='';RS[k].forEach(([c,f],j)=>s=sg(s,c,1,NM[j]+' '+FN[f]));return s};
+const fm=v=>Math.abs(v)<1e-12?'0':Math.abs(v)<1e-4?v.toExponential(3):v.toFixed(4);
+function solve(l,r){const E=[0,1].map(rr=>[0,1].map(p=>ent(l,r,rr,p)));
+ const D=z=>{const f=F(z),e=E.map(w=>w.map(v=>dot(v,f)));return(e[0][0]*e[1][1]-e[0][1]*e[1][0])/f[2]};
+ const zs=[];let z=.25,pd=D(z);while(z<24&&zs.length<6){const z2=z+.01,d=D(z2);if(pd*d<0){let a=z,b=z2,da=pd;for(let i=0;i<60;i++){const m=(a+b)/2,dm=D(m);if(da*dm<=0)b=m;else{a=m;da=dm}}zs.push((a+b)/2)}pd=d;z=z2}
+ return{E,zs}}
+function shape(l,E,z){const f=F(z),e=E.map(w=>w.map(v=>dot(v,f)));const q=Math.abs(e[0][0])+Math.abs(e[0][1])>=Math.abs(e[1][0])+Math.abs(e[1][1])?0:1,c=[-e[q][1],e[q][0]],W=[];
+ for(let i=0;i<=200;i++){const g=F(z*i/200);W.push(c[0]*dot(PH[l][0],g)+c[1]*dot(PH[l][1],g))}const m=Math.max(...W.map(Math.abs)),co=[0,0,0,0];
+ [0,1].forEach(p=>PH[l][p].forEach((v,j)=>co[j]+=c[p]*v/m));return{W:W.map(w=>w/m),co}}
+function svg(W,s,l,r,th,txt,fig){const w=th?400:900,h=th?140:fig?170:270,mx=th?22:44,y0=h/2,A=h*.33,sz=th?9:17;
+ const X=i=>mx+(w-2*mx)*i/200,Y=(i,k)=>y0-A*k*W[i],pts=k=>W.map((_,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(i,k).toFixed(1)).join('');
+ const wall=(wx,d,hf,st)=>{let p=`M${wx} ${y0-hf}V${y0+hf}`;for(let q=-hf;q<hf;q+=st)p+=`M${wx} ${y0+q+st}L${wx+d*st*.7} ${y0+q}`;return`<path d="${p}"/>`};
+ const sup=(t,px,ye,d)=>{
+  if(t==='fixed')return wall(px,d,sz,sz/3);
+  if(t==='pinned'){const b=y0+sz*.95;let p=`M${px} ${y0}L${px-sz*.55} ${b}L${px+sz*.55} ${b}ZM${px-sz*.9} ${b}H${px+sz*.9}`;for(let q=-sz*.9;q<sz*.9;q+=sz*.3)p+=`M${px+q+sz*.3} ${b}L${px+q} ${b+sz*.3}`;
+   return`<path d="${p}"/><circle cx="${px}" cy="${y0}" r="${sz*.24}" style="fill:var(--card)"/>`}
+  if(t==='guided'){const bh=sz*1.1,rr=sz*.28;return wall(px+d*2*rr,d,h*.42,sz*.6)+`<path d="M${px} ${ye-bh}V${ye+bh}" stroke-width="4"/>`+[-.6,.6].map(q=>`<circle cx="${px+d*rr}" cy="${ye+q*bh}" r="${rr}" style="fill:var(--card)"/>`).join('')}
+  return`<circle cx="${px}" cy="${ye}" r="3" style="fill:var(--fg)"/>`};
+ let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block"><g style="fill:none;stroke:var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${mx} ${y0}H${w-mx}" stroke-dasharray="5 5" stroke-width="1.5" opacity=".3"/>`;
+ if(!th&&!fig)o+=`<path d="${pts(1)}" stroke-width="1.5" opacity=".3"/><path d="${pts(-1)}" stroke-width="1.5" opacity=".3"/>`;
+ o+=sup(l,mx,Y(0,s),-1)+sup(r,w-mx,Y(200,s),1)+`<path d="${pts(s)}" style="stroke:var(--ac)" stroke-width="${th?3:5}"/></g>`;
+ const ts='style="fill:var(--fg);font-family:Cambria,serif" ';
+ if(fig)o+=`<text ${ts}x="${mx}" y="${h-10}" font-size="16" text-anchor="middle">x = 0</text><text ${ts}x="${w-mx}" y="${h-10}" font-size="16" text-anchor="middle">x = L</text>`;
+ if(txt)o+=`<text ${ts}x="8" y="${th?16:18}" font-size="${th?13:16}">${txt}</text>`;
+ return o+'</svg>'}
+function subStr(k,l){let s='';RS[k].forEach(([c,f],j)=>{const u=SUBS[l][j];if(u===0)return;const t=u?(u[1]<0?'(−'+u[0]+')':u[0]):NM[j];s=sg(s,c,1,t+' '+FN[f])});return s}
+const subBlock=(l,r,a)=>[0,1].map(rr=>{const k=O[r][rr];return `<div class="eq">(${rr+3}) ${rhs(k)} = 0<br>⇒ ${subStr(k,l)} = 0<br>⇒ ${KEEP[l][0]}(${vs(a[rr][0])}) + ${KEEP[l][1]}(${vs(a[rr][1])}) = 0</div>`}).join('');
+function detBlock(l,r,a,key){const P=sub(mul(a[0][0],a[1][1]),mul(a[0][1],a[1][0])),Q={...P},nt=[];let c0=0;
+ let p1=Q['0,0']||0,p2=Q['1,1']||0;if(p1&&p1===p2){c0+=p1;delete Q['0,0'];delete Q['1,1'];nt.push(K(`${p1===1?'':p1}(cos²λ + sin²λ) = ${p1}`))}
+ p1=Q['2,2']||0;p2=Q['3,3']||0;if(p1&&p1===-p2){c0+=p1;delete Q['2,2'];delete Q['3,3'];nt.push(K(`${p1===1?'':p1}(cosh²λ − sinh²λ) = ${p1}`))}
+ if(c0)Q.k=(Q.k||0)+c0;for(const k in Q)if(!Q[k])delete Q[k];
+ const m=Math.min(...Object.values(Q).map(Math.abs)),N={};let ok=m>1;for(const k in Q){N[k]=Q[k]/m;if(!Number.isInteger(N[k]))ok=false}
+ let h=`<div class="eq">det Φ = a₁₁a₂₂ − a₁₂a₂₁ = (${vs(a[0][0])})(${vs(a[1][1])}) − (${vs(a[0][1])})(${vs(a[1][0])})</div><div class="eq">Expanding and collecting like terms: det Φ = ${ps(P)}</div>`;
+ if(nt.length)h+=`<div class="eq">Identities: ${K('cos²λ + sin²λ = 1, cosh²λ − sinh²λ = 1')} ⇒ ${nt.join('; ')}<br>det Φ = ${ps(Q)}</div>`;
+ if(ok)h+=`<div class="eq">Dividing by ${m}: ${ps(N)} = 0</div>`;
+ return h+`${T[key][1]===T[key][0]?'':`<div class="eq">Simplifying: ${T[key][1]}</div>`}<div class="eq res">Frequency equation: ${T[key][0]}</div>
+ <div class="mut">ω<sub>k</sub> = (λ<sub>k</sub>/L)² √(EI/ρA)${RIG[key]?` · Also λ = 0 (ω = 0) is a trivial root: ${RIG[key]}, not treated here.`:''}</div>`}
+let cur=null,sel=0,play=true,ph=0,last=performance.now(),showC=false;
+function render(){const l=$('L').value,r=$('R').value,key=[l,r].sort().join('|'),{E,zs}=solve(l,r),sh=zs.map(z=>shape(l,E,z));let h='';
+ h+=`<div class="card"><h2>2. Boundary conditions</h2><div id="fig"></div><div class="mut" style="text-align:center">Beam with ${TY[l]} (left) and ${TY[r]} (right) ends</div>
+ <div class="eq">λ<sub>k</sub> = β<sub>k</sub>L</div>`;
+ [[l,'x = 0',0],[r,'x = L',1]].forEach(([t,xs,e])=>{h+=`<b>${xs}: ${TY[t]}</b>`;O[t].forEach(k=>{const pre=k?[BK,BK+'²',BK+'³'][k-1]+'·':'';
+  h+=`<div class="eq">${QN[k]} ⇒ ${e?pre+'('+rhs(k)+')':(k?pre+'('+vs(LR[k],NM)+')':vs(LR[k],NM))} = 0</div>`})});
+ h+=`<div class="mut">The factor ${BK}<sup>m</sup> ≠ 0 is divided out of each equation.</div></div>`;
+ const rows=[];O[l].forEach(k=>rows.push(LR[k].map(n=>n?(n>0?'1':'−1'):'0')));O[r].forEach(k=>rows.push([0,1,2,3].map(j=>vs(ev(k,j)))));
+ h+=`<div class="card"><h2>3. Boundary conditions – with a 4×4 matrix</h2><div style="overflow-x:auto">${mat(rows)} ${mat(NM.map(n=>[n]))} = ${mat(NM.map(()=>['0']))}</div>
+ <div class="mut">First two rows: conditions at x = 0; last two rows: conditions at x = L (functions of ${K('λ')} = ${BK}L). A nontrivial solution requires det M = 0.</div></div>`;
+ const a=mk2(l,r),sep=l==='fixed'||l==='free';
+ h+=`<div class="card"><h2>4. Boundary conditions – reduced form with a 2×2 matrix</h2>
+ <b>Step 1. Left-end equations (x = 0, ${TY[l]}) and the two resulting relations</b>${O[l].map((k,i)=>`<div class="eq">(${i+1}) ${vs(LR[k],NM)} = 0${sep?` ⇒ from (${i+1}): ${REL[l][i]}`:''}</div>`).join('')}${sep?'':`<div class="eq">${HOW[l]} ⇒ ${REL[l][0]}, ${REL[l][1]}</div>`}
+ <b>Step 2. Substitute into the right-end equations (x = L, ${TY[r]})</b>${subBlock(l,r,a)}
+ <b>Step 3. Matrix form for the two remaining unknowns</b>
+ <div class="eq">${mat(a.map(w=>w.map(v=>vs(v))))} ${mat(KEEP[l].map(n=>[n]))} = ${mat([['0'],['0']])}</div>
+ <div class="mut">Equivalently, in the 4×4 matrix M: ${RED[l]}. This only combines or drops columns and rows with constant coefficients, so det M = κ·det Φ with a constant κ ≠ 0 (Φ is the 2×2 matrix above).</div></div>`;
+ h+=`<div class="card"><h2>5. Frequency equation</h2>${detBlock(l,r,a,key)}</div>`;
+ h+=`<div class="card"><h2>6. Roots ${K('λ')} (numerical)</h2><label style="font-weight:400"><input type="checkbox" id="cbC" ${showC?'checked':''} onchange="showC=this.checked;render()"> Show the constants A, B, C, D of the mode shapes</label>
+ <table class="t"><tr><th>k</th>${zs.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><td>λ<sub>k</sub></td>${zs.map(z=>`<td>${z.toFixed(4)}</td>`).join('')}</tr>
+ <tr><td>ω<sub>k</sub>L²√(ρA/EI) = λ<sub>k</sub>²</td>${zs.map(z=>`<td>${(z*z).toFixed(3)}</td>`).join('')}</tr>${showC?NM.map((n,i)=>`<tr><td>${n}</td>${sh.map(o=>`<td>${fm(o.co[i])}</td>`).join('')}</tr>`).join(''):''}</table>
+ ${showC?`<div class="mut">A, B, C, D are chosen so that the equations of section 4 are satisfied. Because det Φ = 0, these homogeneous equations have infinitely many solutions (any multiple of one solution), so only one set is chosen here, scaled so that max|X<sub>k</sub>| = 1.</div>`:''}</div>`;
+ $('out').innerHTML=h;$('fig').innerHTML=svg(Array(201).fill(0),1,l,r,0,'',1);
+ cur={l,r,zs,sh};sel=0;
+ $('grid').innerHTML='';sh.forEach((o,i)=>{const cv=document.createElement('div');cv.onclick=()=>{sel=i;mark()};cv.innerHTML=svg(o.W,1,l,r,1,`k=${i+1}, λ=${zs[i].toFixed(3)}`);$('grid').appendChild(cv)});mark()}
+function mark(){[...$('grid').children].forEach((c,i)=>c.classList.toggle('on',i===sel));
+ const k=sel+1,z=cur.zs[sel],co=cur.sh[sel].co;let e='';FP.forEach((f,i)=>{if(Math.abs(co[i])>1e-12){const a=Math.abs(co[i]);e=sg(e,co[i],a,fm(a)+' '+f+' β<sub>'+k+'</sub>x')}});
+ $('mpar').innerHTML=`<b>Mode k = ${k}</b><br>λ<sub>${k}</sub> = ${z.toFixed(4)}, β<sub>${k}</sub> = ${fr(`λ<sub>${k}</sub>`,'L')} = ${fr(z.toFixed(4),'L')}, ω<sub>${k}</sub> = ${fr(`λ<sub>${k}</sub>²${rt(fr('EI','ρA'))}`,'L²')} = ${fr(`${(z*z).toFixed(3)}${rt(fr('EI','ρA'))}`,'L²')}<br>A = ${fm(co[0])}, B = ${fm(co[1])}, C = ${fm(co[2])}, D = ${fm(co[3])} (scaled so that max|X<sub>${k}</sub>| = 1)<br>X<sub>${k}</sub>(x) = ${e}`}
+function loop(now){const dt=(now-last)/1000;last=now;if(cur&&cur.sh.length){if(play)ph+=2*Math.PI*+$('spd').value*(cur.zs[sel]/cur.zs[0])**2*dt;$('main').innerHTML=svg(cur.sh[sel].W,Math.cos(ph),cur.l,cur.r,0)}requestAnimationFrame(loop)}
+/* ---------- Tab 2: exercise ---------- */
+let held=null,EXa=null,HS={},HON={},ST={};
+const dT=(v,c)=>{if(!v)return'';const f=v.slice(3);return(v[0]==='-'?'−':'')+v[1]+(f?' '+f+' '+(c==='x'?'β<sub>k</sub>x':'λ<sub>k</sub>'):'')};
+const eR=m=>RS[m].map(([s,f],j)=>(s>0?'+':'-')+NM[j]+'|'+FP[f]),eL=m=>LR[m].map((n,j)=>n?(n>0?'+':'-')+NM[j]+'|':null).filter(Boolean);
+const bankX=[];for(let j=0;j<4;j++)for(const f of(j<2?[0,1]:[2,3]))for(const s of['+','-'])bankX.push(s+NM[j]+'|'+FP[f]);
+const bankB=[...NM.flatMap(n=>['+','-'].map(s=>s+n+'|')),...bankX];
+const chips=(b,c)=>b.map(k=>`<span class="chip" draggable="true" data-k="${k}" data-c="${c}">${dT(k,c)}</span>`).join('');
+const opts=l=>'<option value="">?</option>'+l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const FACSEL=g=>`<select data-g="${g}f">${opts([[0,'1'],[1,'β_k'],[2,'β_k²'],[3,'β_k³']])}</select>`;
+const slots=(g,n,c)=>Array.from({length:n},()=>`<span class="slot" data-g="${g}" data-c="${c}"></span>`).join('<span class="pl"> + </span>');
+const M2=[];for(let f=0;f<4;f++)for(const s of[1,-1]){const v=[0,0,0,0];v[f]=s;M2.push(v)}
+for(const f1 of[0,1])for(const f2 of[2,3])for(const s1 of[1,-1])for(const s2 of[1,-1]){const v=[0,0,0,0];v[f1]=s1;v[f2]=s2;M2.push(v)}
+const M2O=M2.map(v=>[v.join(','),plain(vs(v))]);
+const RELO=['A = 0','C = 0','B = 0','D = 0','C = A','C = −A','D = B','D = −B'].map(t=>[t,t]);
+const cO=(r,c)=>r<2?['-1','0','1'].map(v=>[v,v.replace('-','−')]):(c<2?[0,1]:[2,3]).flatMap(f=>[[FP[f],FP[f]+' λ_k'],['-'+FP[f],'−'+FP[f]+' λ_k']]);
+const eC=(l,r,i,c)=>i<2?String(LR[O[l][i]][c]):(([s,f])=>(s<0?'-':'')+FP[f])(RS[O[r][i-2]][c]);
+function renderEx(){const l=$('L').value,r=$('R').value,key=[l,r].sort().join('|'),a=mk2(l,r);EXa=a;HON={};ST={};HS={};let h='';
+ h+=`<div class="card"><h2>Setup</h2>${S1a}</div>`;
+ h+=`<div class="card" id="cardA"><h2>A. Derivatives of X<sub>k</sub></h2><div class="mut">Choose the prefactor, then drag terms into the slots. Click a filled slot to clear it.</div><div>${chips(bankX,'x')}</div>
+ ${[1,2,3].map(m=>`<div class="eq" style="white-space:normal">X${PR[m]}<sub>k</sub> = ${FACSEL('A'+m)} ( ${slots('A'+m,4,'x')} )</div>`).join('')}
+ <button onclick="chkA()">Check</button> <button onclick="clr('A')">Clear answers</button> <span id="rA"></span></div>`;
+ h+=`<div class="card" id="cardB"><h2>B. Boundary conditions</h2><div id="fig2"></div>
+ <div class="big"><b>Notation:</b> λ<sub>k</sub> = β<sub>k</sub>L</div><div class="big">At x = 0: β<sub>k</sub>x = 0 &nbsp;&nbsp;·&nbsp;&nbsp; At x = L: β<sub>k</sub>x = λ<sub>k</sub></div><div>${chips(bankB,'L')}</div>
+ ${[[l,'x = 0',0],[r,'x = L',1]].map(([t,xs,e])=>`<b>${xs}: ${TY[t]}</b>`+[0,1].map(i=>`<div class="eq" style="white-space:normal"><select data-g="B${e}${i}c">${opts([0,1,2,3].map(m=>[m,`X${PR[m]}_k(${e?'L':'0'}) = 0`]))}</select> ⇒ ${FACSEL('B'+e+i)} ( ${slots('B'+e+i,e?4:2,e?'L':'0')} ) = 0</div>`).join('')).join('')}
+ <button onclick="chkB()">Check</button> <button onclick="clr('B')">Clear answers</button> <span id="rB"></span></div>`;
+ h+=`<div class="card" id="cardC"><h2>C. Boundary conditions – with a 4×4 matrix</h2><div class="mut">Rows: left-end conditions then right-end conditions, each end ordered by increasing derivative order. Columns: A, B, C, D.</div>
+ <div style="overflow-x:auto"><table class="mat">${[0,1,2,3].map(i=>'<tr>'+[0,1,2,3].map(c=>`<td><select data-g="C" data-r="${i}" data-c="${c}">${opts(cO(i,c))}</select></td>`).join('')+'</tr>').join('')}</table> ${mat(NM.map(n=>[n]))} = ${mat(NM.map(()=>['0']))}</div>
+ <button onclick="chkC()">Check</button> <button onclick="clr('C')">Clear answers</button> <span id="rC"></span></div>`;
+ h+=`<div class="card" id="cardD"><h2>D. Boundary conditions – reduced form with a 2×2 matrix</h2>
+ <b>Step 1. Left-end equations (x = 0, ${TY[l]})</b><div id="D1" class="hl" style="display:none">${O[l].map((k,i)=>`<div class="eq">(${i+1}) ${vs(LR[k],NM)} = 0</div>`).join('')}</div>
+ <div>Choose the two resulting relations: <select data-g="Dr">${opts(RELO)}</select> <select data-g="Dr">${opts(RELO)}</select></div>
+ <div id="D2" style="display:none"><b>Step 2. Substitute into the right-end equations (x = L, ${TY[r]})</b>${subBlock(l,r,a)}</div>
+ <b>Step 3. Matrix form for the two remaining unknowns</b>
+ <div class="eq"><table class="mat">${[0,1].map(i=>'<tr>'+[0,1].map(p=>`<td><select data-g="D" data-r="${i}" data-c="${p}">${opts(M2O)}</select></td>`).join('')+'</tr>').join('')}</table> ${mat(KEEP[l].map(n=>[n]))} = ${mat([['0'],['0']])}</div>
+ <button onclick="chkD()">Check</button> <button onclick="clr('D')">Clear answers</button> <span id="rD"></span></div>`;
+ h+=`<div class="card" id="cardE"><h2>E. Frequency equation</h2><select id="Esel">${opts(FEQ.map((t,i)=>[i,plain(t)]))}</select> <button onclick="chkE()">Check</button> <button onclick="clr('E')">Clear answers</button> <span id="rE"></span>
+ <div id="E2" style="display:none">${detBlock(l,r,a,key)}</div></div>`;
+ $('ex').innerHTML=h;$('fig2').innerHTML=svg(Array(201).fill(0),1,l,r,0,'',1)}
+function hint(v,E,m,c,dup){if(!v)return'empty slot: every bracket term must be filled';if(dup)return`${dT(v,c)} is repeated; each of A, B, C, D appears exactly once`;
+ const e=E.find(k=>k[1]===v[1]);if(!e)return`the ${v[1]} term evaluates to 0 here (sin 0 = sinh 0 = 0), so ${dT(v,c)} should not appear`;
+ return`${dT(v,c)} is wrong for ${v[1]}; expected ${dT(e,c)}`+(c==='0'?' (cos 0 = cosh 0 = 1)':' (recall (cos)′ = −β sin, (sin)′ = β cos, (cosh)′ = β sinh, (sinh)′ = β cosh)')}
+function gradeRow(g,m,E,hs,lb){let b=0;const f=document.querySelector(`select[data-g="${g}f"]`);const okf=f.value===String(m);f.classList.toggle('bad',!okf);
+ if(!okf){b++;hs.push(`${lb}: the prefactor should be ${m?'β<sub>k</sub>'+(m>1?'<sup>'+m+'</sup>':''):'1'} (each derivative brings one factor β<sub>k</sub>)`)}
+ const seen=[];document.querySelectorAll(`.slot[data-g="${g}"]`).forEach(s=>{const v=s.dataset.v||'',dup=seen.includes(v);seen.push(v);const ok=v&&E.includes(v)&&!dup;s.classList.toggle('bad',!ok);if(!ok){b++;hs.push(`${lb}: ${hint(v,E,m,s.dataset.c,dup)}`)}});return b}
+const BCEXP={fixed:'a clamped end can neither move nor rotate: X<sub>k</sub> = 0 and X′<sub>k</sub> = 0',
+pinned:'a simple support cannot move and carries no bending moment: X<sub>k</sub> = 0 and X″<sub>k</sub> = 0 (M = EI·X″)',
+free:'a free end carries no bending moment and no shear force: X″<sub>k</sub> = 0 (M = EI·X″) and X‴<sub>k</sub> = 0 (Q ∝ EI·X‴)',
+guided:'a sliding clamp cannot rotate and carries no shear force (it may move): X′<sub>k</sub> = 0 and X‴<sub>k</sub> = 0'};
+const neg=s=>s==='0'?'0':s[0]==='-'?s.slice(1):'-'+s,mr=(v,e)=>v.every((x,j)=>x===e[j])?1:v.every((x,j)=>x===neg(e[j]))?-1:0;
+function applyRev(id){const ok=ST[id]&&ST[id].ok,h=HON[id];
+ if(id==='D'){$('D1').style.display=h?'block':'none';$('D2').style.display=(ok||h)?'block':'none';$('D2').classList.toggle('hl',!!h)}
+ else{$('E2').style.display=(ok||h)?'block':'none';$('E2').classList.toggle('hl',!!h)}}
+function fin(id,b,hs,rev,w){w=w||0;const el=$('r'+id);HS[id]=hs;if(rev)ST[id]={ok:!b};
+ if(!b&&!w){if(rev){el.innerHTML='<span class="ok">✓ All correct</span> <button class="hb'+(HON[id]?' on':'')+'" onclick="togH(\''+id+'\',this)">Show hint</button>';applyRev(id)}else{el.innerHTML='<span class="ok">✓ All correct</span>';HON[id]=false}return}
+ const on=!!HON[id];
+ el.innerHTML=(b?`<span class="no">✗ ${b} incorrect item${b>1?'s':''} (red)</span>`:'')+(b&&w?' ':'')+(w?`<span class="wn">⚠ ${w} item${w>1?'s':''} with the opposite sign (orange)</span>`:'')+` <button class="hb${on?' on':''}" onclick="togH('${id}',this)">Show hint</button><div id="h${id}"></div>`;
+ if(rev)applyRev(id);else showH(id)}
+function togH(id,btn){HON[id]=!HON[id];btn.classList.toggle('on',HON[id]);if(id==='D'||id==='E')applyRev(id);else showH(id)}
+function showH(id){const e=$('h'+id);if(e)e.innerHTML=HON[id]?'<div class="hl"><ul>'+HS[id].map(t=>`<li>${t}</li>`).join('')+'</ul></div>':''}
+function clr(id){const c=$('card'+id);c.querySelectorAll('select').forEach(s=>{s.value='';s.classList.remove('bad','warn')});c.querySelectorAll('.slot').forEach(s=>{s.dataset.v='';s.innerHTML='';s.classList.remove('bad')});
+ $('r'+id).innerHTML='';HON[id]=false;ST[id]={ok:false};if(id==='D'||id==='E')applyRev(id)}
+function chkA(){const hs=[];let b=0;for(let m=1;m<4;m++)b+=gradeRow('A'+m,m,eR(m),hs,`X${PR[m]}<sub>k</sub>`);fin('A',b,hs)}
+function chkB(){const hs=[];let b=0;[[$('L').value,0],[$('R').value,1]].forEach(([t,e])=>{const cs=[0,1].map(i=>document.querySelector(`select[data-g="B${e}${i}c"]`));
+ cs.forEach((s,i)=>{const v=s.value,dup=v!==''&&cs.findIndex(x=>x.value===v)!==i,ok=v!==''&&O[t].includes(+v)&&!dup,lb=`x = ${e?'L':'0'}, row ${i+1}`,ex=`For the ${TY[t]} end, ${BCEXP[t]}.`;s.classList.toggle('bad',!ok);
+  if(!ok){b++;hs.push(v===''?`${lb}: choose a condition. ${ex}`:dup?`${lb}: this condition is already used in the other row. ${ex}`:`${lb}: ${QN[+v]} is not a condition of this end. ${ex}`)}
+  if(v==='')return;const m=+v;b+=gradeRow(`B${e}${i}`,m,e?eR(m):eL(m),hs,`${lb}, X${PR[m]}<sub>k</sub>`)})});fin('B',b,hs)}
+function chkC(){const l=$('L').value,r=$('R').value,cs=[[],[],[],[]];let b=0,w=0;const wl=[],el=[];
+ document.querySelectorAll('select[data-g="C"]').forEach(s=>cs[+s.dataset.r][+s.dataset.c]=s);
+ const V=cs.map(x=>x.map(s=>s.value)),Ex=[0,1,2,3].map(i=>[0,1,2,3].map(c=>eC(l,r,i,c))),swp=[[0,1],[2,3]].map(([p,q])=>!!(mr(V[p],Ex[q])&&mr(V[q],Ex[p])));
+ for(let i=0;i<4;i++){const m=mr(V[i],Ex[i]);cs[i].forEach((s,c)=>{s.classList.remove('bad','warn');if(V[i][c]===Ex[i][c])return;
+  if(m===-1&&!swp[i>>1]){s.classList.add('warn');w++;wl.push(`Row ${i+1}, column ${NM[c]}: the sign is opposite to the equation written in section B. The equation is not wrong (multiplying an equation by −1 changes nothing), but please use the same sign as the equation written earlier so that it is easy to compare.`)}
+  else{s.classList.add('bad');b++;el.push(i<2?`Row ${i+1}, column ${NM[c]}: coefficient of ${NM[c]} in left-end equation (${i+1}) (cos 0 = cosh 0 = 1, sin 0 = sinh 0 = 0)`:`Row ${i+1}, column ${NM[c]}: the ${NM[c]} term of right-end equation (${i+1}) with β<sub>k</sub>x replaced by λ<sub>k</sub> (the prefactor is divided out)`)}})}
+ fin('C',b,[...(swp[0]||swp[1]?['<b>Note:</b> please re-read the requirement: write the equations in increasing order of derivative order (the two left-end rows first, then the two right-end rows, each pair ordered by increasing derivative order).']:[]),...wl,...el],0,w)}
+function chkD(){const l=$('L').value;let b=0;const rs=[...document.querySelectorAll('select[data-g="Dr"]')],cs=[[],[]];
+ rs.forEach((s,i)=>{const ok=s.value!==''&&REL[l].includes(s.value)&&rs.findIndex(x=>x.value===s.value)===i;s.classList.toggle('bad',!ok);if(!ok)b++});
+ document.querySelectorAll('select[data-g="D"]').forEach(s=>cs[+s.dataset.r][+s.dataset.c]=s);
+ [0,1].forEach(i=>{const e=[0,1].map(p=>EXa[i][p].join(',')),n=[0,1].map(p=>EXa[i][p].map(x=>x?-x:0).join(',')),v=cs[i].map(s=>s.value),ok=v.length===2&&(v.every((x,p)=>x===e[p])||v.every((x,p)=>x===n[p]));cs[i].forEach(s=>s.classList.toggle('bad',!ok));if(!ok)b+=2});
+ fin('D',b,[],1)}
+function chkE(){const key=[$('L').value,$('R').value].sort().join('|'),s=$('Esel'),ok=s.value!==''&&FEQ[+s.value]===T[key][0];s.classList.toggle('bad',!ok);fin('E',ok?0:1,[],1)}
+const put=(s,k)=>{s.dataset.v=k;s.innerHTML=dT(k,s.dataset.c);s.classList.remove('bad')};
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.chip');if(c)e.dataTransfer.setData('text/plain',c.dataset.k)});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('.slot'))e.preventDefault()});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();put(s,e.dataTransfer.getData('text/plain'))}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip'),s=e.target.closest&&e.target.closest('.slot');
+ if(c){document.querySelectorAll('.chip.hold').forEach(x=>x.classList.remove('hold'));held=c.dataset.k;c.classList.add('hold')}
+ else if(s){if(held){put(s,held);held=null;document.querySelectorAll('.chip.hold').forEach(x=>x.classList.remove('hold'))}else{s.dataset.v='';s.innerHTML=''}}});
+function tab(n){$('t1').style.display=n==1?'':'none';$('t2').style.display=n==2?'':'none';$('b1').classList.toggle('on',n==1);$('b2').classList.toggle('on',n==2)}
+$('L').onchange=$('R').onchange=()=>{render();renderEx()};$('pp').onclick=()=>{play=!play;$('pp').textContent=play?'Pause':'Play'};
+render();renderEx();requestAnimationFrame(loop);
+</script></body></html>
